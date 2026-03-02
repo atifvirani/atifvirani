@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<style>
+    .box {
+        position: relative;
+        width: 250px;
+        border: 1px solid #ccc;
+        display: inline-block;
+        margin: 5px;
+        background: #fff;
+    }
+
+    .cake {
+        width: 100%;
+        display: block;
+    }
+
+    .slice {
+        width: 53.2%;
+        position: absolute;
+        opacity: 0.8;
+        mix-blend-mode: multiply;
+        transform-origin: bottom left;
+    }
+
+    .label {
+        text-align: center;
+        font-family: monospace;
+        font-size: 11px;
+        padding: 4px;
+    }
+</style>
+
+<body style="background: #eee; text-align: center;">
+
+    <script>
+        const rotations = [-16, -14, -12, -10, -8, -6];
+        const right = -11;
+
+        rotations.forEach(rot => {
+            document.write(`
+      <div class="box">
+        <div class="label">top: 22% | right: ${right}% | rot: ${rot}deg</div>
+        <div style="position:relative;">
+          <img class="cake" src="../new assets/cake with cut out .png">
+          <img class="slice" src="../new assets/the cut pice of the cake .png" style="top: 22%; right: ${right}%; transform: rotate(${rot}deg);">
+        </div>
+      </div>
+    `);
+        });
+    </script>
+
+</body>
+
+</html>

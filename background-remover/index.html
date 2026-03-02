@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ♡</title>
+
+    <!-- ── PORTRAIT MOBILE GATE: redirect to rotate.html ── -->
+    <script>
+        (function () {
+            var isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
+                || window.innerWidth < 1024;
+            var isPortrait = window.innerHeight > window.innerWidth;
+            if (isMobile && isPortrait) {
+                window.location.replace('rotate.html');
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* ── FULL VIEWPORT ENVELOPE AS BACKGROUND ── */
+        body {
+            background-color: #e8e0d5;
+            background-image: url('../new assets/enveloup without the seal.png');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Cinematic edge vignette — subtle, keeps the envelope readable */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 50%,
+                    rgba(0, 0, 0, 0) 30%,
+                    rgba(0, 0, 0, 0.30) 70%,
+                    rgba(0, 0, 0, 0.58) 100%);
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Page fade-in */
+        .scene {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 2.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ── WAX SEAL ──
+           Positioned at the center of the screen (which is the
+           V-fold center of the full-viewport envelope).
+           The seal image has a white bg so we use mix-blend-mode
+           to blend it naturally onto the envelope. */
+        .seal-wrap {
+            position: absolute;
+            /* The V-fold center is roughly at 58% height (just below center) */
+            top: 57%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 180px;
+            cursor: pointer;
+            transition: transform 0.45s ease, filter 0.45s ease;
+            z-index: 20;
+        }
+
+        .seal-wrap:hover {
+            transform: translate(-50%, -50%) scale(1.07);
+            filter: drop-shadow(0 0 28px rgba(160, 10, 10, 0.55));
+        }
+
+        .seal-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            /* Blend the white background of the PNG into the envelope */
+            mix-blend-mode: multiply;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+        }
+
+        /* Invisible full-seal click area → next page */
+        .seal-wrap a {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            z-index: 30;
+            display: block;
+        }
+
+        /* ── HINT TEXT ── */
+        .hint {
+            position: fixed;
+            bottom: 40px;
+            width: 100%;
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            font-size: 1.05rem;
+            letter-spacing: 0.15em;
+            color: rgba(100, 60, 40, 0.55);
+            pointer-events: none;
+            z-index: 200;
+            opacity: 0;
+            animation: fadeIn 1s 3s ease forwards;
+        }
+    </style>
+
+    <!-- ── PRELOAD ALL SITE ASSETS — zero lag on subsequent pages ── -->
+    <link rel="preload" href="../new assets/enveloup without the seal.png" as="image">
+    <link rel="preload" href="../new assets/enveloup read colour seal .png" as="image">
+    <link rel="preload" href="../new assets/upper corner flowers asset in corner shape.png" as="image">
+    <link rel="preload" href="../new assets/happy birthday below the camera .png" as="image">
+    <link rel="preload" href="../new assets/Vintage rangefinder camera PNG.png" as="image">
+    <link rel="preload" href="../new assets/favourate person cutour .png" as="image">
+    <link rel="preload" href="../new assets/my girl cut out heart shaped.png" as="image">
+    <link rel="preload" href="../new assets/bulbs ribbon .png" as="image">
+    <link rel="preload" href="../new assets/pirls for the background decoration.png" as="image">
+    <link rel="preload" href="../new assets/heart shaped photo frame .png" as="image">
+    <link rel="preload" href="../new assets/pink tie for the heart shaped photo frame.png" as="image">
+    <link rel="preload" href="../new assets/White ribbon.png" as="image">
+    <link rel="preload" href="../new assets/Spotify card screenshot.jpg" as="image">
+    <link rel="preload" href="../new assets/3× Gold foil heart balloon.png" as="image">
+    <link rel="preload" href="../new assets/love of my life cut out .png" as="image">
+    <link rel="preload" href="../new assets/stars for some effect .png" as="image">
+    <link rel="preload" href="../new assets/Newspaper texture PNG.jpg" as="image">
+    <link rel="preload" href="../new assets/2 polaroid photos frames.png" as="image">
+    <link rel="preload" href="../new assets/favourate person singal poloride frame .png" as="image">
+    <link rel="preload" href="../new assets/golden oval photo frame .png" as="image">
+</head>
+
+<body>
+
+    <div class="scene">
+
+        <!-- ── RED ROSE WAX SEAL — centered on V-fold ── -->
+        <div class="seal-wrap">
+            <img src="../new assets/enveloup read colour seal .png" alt="Wax seal — click to open" draggable="false">
+            <a href="memory1.html" aria-label="Break the seal"></a>
+        </div>
+
+    </div>
+
+    <!-- Subtle hint at the bottom -->
+    <p class="hint">break the seal ♡</p>
+
+</body>
+
+</html>

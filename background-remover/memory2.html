@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Note ♡</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ══[ BACKGROUND ]══════════════════════════ */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Caveat', cursive;
+            background-color: #f0d5d5;
+            background-image:
+                radial-gradient(ellipse at 20% 40%, rgba(225, 155, 155, 0.32) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 60%, rgba(205, 125, 140, 0.22) 0%, transparent 55%);
+        }
+
+        /* vignette */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            background: radial-gradient(ellipse 88% 92% at 50% 50%, transparent 40%, rgba(100, 20, 20, 0.16) 100%);
+        }
+
+        /* pearl tile BG */
+        .pearls-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: url('../new assets/pirls for the background decoration.png');
+            background-size: 280px auto;
+            background-repeat: repeat;
+            opacity: 0.16;
+            mix-blend-mode: multiply;
+        }
+
+        /* ══[ SCENE — three-column grid, fits viewport ]══ */
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 38% 28% 34%;
+            grid-template-rows: 100%;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ══[ COLUMN 1 — Spotify card ]════════════════ */
+        .col-left {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 10px 20px 24px;
+        }
+
+        .spotify-card {
+            background: linear-gradient(148deg, #0f3345 0%, #0b2130 100%);
+            border-radius: 20px;
+            padding: clamp(14px, 2vw, 22px);
+            width: 100%;
+            max-width: 280px;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.42), 0 5px 16px rgba(0, 0, 0, 0.28);
+        }
+
+        .album-wrap {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .spotify-album {
+            width: 100%;
+            display: block;
+        }
+
+        /* newspaper overlay on album art */
+        .album-newspaper {
+            position: absolute;
+            inset: 0;
+            background-image: url('../new assets/Newspaper texture PNG.jpg');
+            background-size: cover;
+            background-position: center;
+            mix-blend-mode: overlay;
+            opacity: 0.52;
+        }
+
+        .spotify-lyrics {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(0.75rem, 1.3vw, 0.92rem);
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.55;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        .spotify-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spotify-dot {
+            width: 20px;
+            height: 20px;
+            background: #1DB954;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            color: #000;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .spotify-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .spotify-artist {
+            font-size: clamp(0.72rem, 1.1vw, 0.85rem);
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 2px;
+        }
+
+        .spotify-bar {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 2px;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .spotify-bar::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 38%;
+            height: 100%;
+            background: #1DB954;
+            border-radius: 2px;
+        }
+
+        /* ══[ COLUMN 2 — Heart frame + tie + bow ]═════ */
+        .col-centre {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* wrapper for heart frame + its handle pieces */
+        .heart-group {
+            position: relative;
+            width: clamp(160px, 20vw, 240px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-frame {
+            width: 100%;
+            display: block;
+            transform: rotate(-18deg);
+            filter: drop-shadow(0 12px 28px rgba(100, 30, 30, 0.28));
+        }
+
+        /* tie: hang below the heart's bottom tip */
+        .tie {
+            position: absolute;
+            bottom: -38%;
+            left: 28%;
+            width: 28%;
+            transform: rotate(-18deg);
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
+            z-index: 5;
+        }
+
+        /* ribbon bow: cover the tie knot */
+        .bow {
+            position: absolute;
+            bottom: -18%;
+            left: 14%;
+            width: 38%;
+            transform: rotate(-15deg);
+            filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.14));
+            z-index: 7;
+        }
+
+        /* loml sticker: below heart frame, centered in col2 */
+        .loml {
+            position: absolute;
+            bottom: 4%;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: clamp(140px, 18vw, 220px);
+            pointer-events: none;
+            filter: drop-shadow(0 6px 16px rgba(100, 20, 20, 0.22));
+        }
+
+        /* ══[ COLUMN 3 — Pearl bow + balloons + caption ]═ */
+        .col-right {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 20px 20px 8px;
+            position: relative;
+            gap: 16px;
+        }
+
+        /* Pearl necklace + bow — sits at top of col3 */
+        .pearl-chain {
+            width: clamp(160px, 22vw, 260px);
+            pointer-events: none;
+            filter: drop-shadow(0 8px 18px rgba(180, 100, 130, 0.22));
+            flex-shrink: 0;
+            margin-top: -10%;
+        }
+
+        /* Birthday caption */
+        .caption {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(0.82rem, 1.5vw, 1.05rem);
+            color: rgba(120, 40, 60, 0.7);
+            text-align: center;
+            transform: rotate(2deg);
+            line-height: 1.55;
+        }
+
+        .caption .num {
+            display: block;
+            font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+            color: rgba(150, 50, 80, 0.6);
+            font-weight: 700;
+        }
+
+        /* Main balloons cluster */
+        .balloons-main {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .balloon-a {
+            width: clamp(100px, 16vw, 190px);
+            display: block;
+            filter: drop-shadow(0 14px 30px rgba(100, 30, 30, 0.22));
+            animation: floatBalloon 5s ease-in-out infinite alternate;
+        }
+
+        .balloon-b {
+            position: absolute;
+            bottom: -18%;
+            right: -22%;
+            width: clamp(68px, 11vw, 128px);
+            filter: drop-shadow(0 10px 22px rgba(100, 30, 30, 0.18));
+            animation: floatBalloon 6.5s 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatBalloon {
+            from {
+                transform: translateY(0) rotate(1.5deg);
+            }
+
+            to {
+                transform: translateY(-14px) rotate(-1.5deg);
+            }
+        }
+
+        /* ══[ BACKGROUND FLOATING BALLOONS ]══ */
+        .balloon-float {
+            position: fixed;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 14px rgba(100, 30, 30, 0.14));
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(var(--r1));
+                opacity: 0.65;
+            }
+
+            100% {
+                transform: translateY(-105vh) rotate(var(--r2));
+                opacity: 0;
+            }
+        }
+
+        .bf1 {
+            z-index: 2;
+            bottom: -8%;
+            left: 6%;
+            width: clamp(40px, 5.5vw, 65px);
+            --r1: -3deg;
+            --r2: 3deg;
+            animation: floatUp 15s 0s linear infinite;
+        }
+
+        .bf2 {
+            z-index: 2;
+            bottom: -8%;
+            left: 14%;
+            width: clamp(32px, 4.5vw, 54px);
+            --r1: 4deg;
+            --r2: -2deg;
+            animation: floatUp 19s 5s linear infinite;
+        }
+
+        .bf3 {
+            z-index: 2;
+            bottom: -8%;
+            right: 9%;
+            width: clamp(36px, 5vw, 60px);
+            --r1: 2deg;
+            --r2: -4deg;
+            animation: floatUp 17s 10s linear infinite;
+        }
+
+        /* Stars */
+        .star {
+            position: fixed;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .star.s1 {
+            top: 6%;
+            left: 3%;
+            width: clamp(20px, 3vw, 38px);
+            animation: twinkle 3.2s infinite;
+        }
+
+        .star.s2 {
+            top: 8%;
+            right: 4%;
+            width: clamp(18px, 2.6vw, 34px);
+            animation: twinkle 4s 1.3s infinite;
+        }
+
+        .star.s3 {
+            bottom: 12%;
+            left: 2%;
+            width: clamp(16px, 2.3vw, 28px);
+            animation: twinkle 2.8s 0.5s infinite;
+        }
+
+        .star.s4 {
+            bottom: 9%;
+            right: 3%;
+            width: clamp(18px, 2.8vw, 32px);
+            animation: twinkle 3.6s 2s infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.38;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.82;
+                transform: scale(1.14);
+            }
+        }
+
+        /* Hint */
+        .hint {
+            position: fixed;
+            bottom: 12px;
+            width: 100%;
+            text-align: center;
+            z-index: 900;
+            font-family: 'Caveat', cursive;
+            font-size: 0.9rem;
+            letter-spacing: 0.13em;
+            color: rgba(120, 40, 40, 0.38);
+            pointer-events: none;
+            opacity: 0;
+            animation: fadeIn 1s 3s ease forwards;
+        }
+
+        /* Nav */
+        .nav-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 800;
+            cursor: pointer;
+        }
+
+        /* ══[ MOBILE ≤ 640px — single column, scrollable ]═ */
+        @media (max-width: 640px) {
+
+            html,
+            body {
+                overflow-y: auto;
+                height: auto;
+            }
+
+            .scene {
+                display: flex;
+                flex-direction: column;
+                height: auto;
+                min-height: 100dvh;
+                padding: 24px 16px 80px;
+                gap: 24px;
+                align-items: center;
+            }
+
+            /* Column 1: Spotify card full width */
+            .col-left {
+                width: 100%;
+                height: auto;
+                padding: 0;
+                justify-content: center;
+            }
+
+            .spotify-card {
+                max-width: 340px;
+                width: 90vw;
+            }
+
+            /* Column 2: heart frame + loml row */
+            .col-centre {
+                width: 100%;
+                height: auto;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .heart-group {
+                width: clamp(130px, 48vw, 180px);
+            }
+
+            .loml {
+                position: relative;
+                bottom: auto;
+                left: auto;
+                transform: rotate(-2deg);
+                width: clamp(150px, 70vw, 240px);
+            }
+
+            /* Column 3: pearl chain + balloons row */
+            .col-right {
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 16px;
+                padding: 0;
+            }
+
+            .pearl-chain {
+                width: clamp(130px, 48vw, 180px);
+                margin-top: 0;
+            }
+
+            .balloon-a {
+                width: clamp(80px, 35vw, 130px);
+            }
+
+            .balloon-b {
+                width: clamp(55px, 24vw, 88px);
+            }
+
+            .caption {
+                font-size: 1rem;
+            }
+
+            /* Hide bg floaters on mobile - cleaner look */
+            .bf2 {
+                display: none;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .spotify-card {
+                width: 95vw;
+            }
+
+            .heart-group {
+                width: 44vw;
+            }
+
+            .pearl-chain {
+                width: 44vw;
+            }
+
+            .balloon-a {
+                width: 32vw;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Pearl tile bg -->
+    <div class="pearls-bg"></div>
+
+    <!-- Background floating balloons -->
+    <img class="balloon-float bf1" src="../new assets/3× Gold foil heart balloon.png" alt="" draggable="false">
+    <img class="balloon-float bf2" src="../new assets/3× Gold foil heart balloon.png" alt="" draggable="false">
+    <img class="balloon-float bf3" src="../new assets/3× Gold foil heart balloon.png" alt="" draggable="false">
+
+    <!-- Stars -->
+    <img class="star s1" src="../new assets/stars for some effect .png" alt="" draggable="false">
+    <img class="star s2" src="../new assets/stars for some effect .png" alt="" draggable="false">
+    <img class="star s3" src="../new assets/stars for some effect .png" alt="" draggable="false">
+    <img class="star s4" src="../new assets/stars for some effect .png" alt="" draggable="false">
+
+    <!-- ══ MAIN SCENE ══ -->
+    <div class="scene">
+
+        <!-- ── COL 1: Spotify card ── -->
+        <div class="col-left">
+            <div class="spotify-card">
+                <div class="album-wrap">
+                    <img class="spotify-album" src="../new assets/Spotify card screenshot.jpg" alt="album"
+                        draggable="false">
+                    <div class="album-newspaper"></div>
+                </div>
+
+                <div class="spotify-lyrics">
+                    It's funny 'cause you<br>
+                    drive me half insane —<br>
+                    a universe without you<br>
+                    would be thoroughly mundane.
+                </div>
+
+                <div class="spotify-row">
+                    <div class="spotify-dot">♫</div>
+                    <div>
+                        <div class="spotify-title">Love of My Life</div>
+                        <div class="spotify-artist">Harry Styles</div>
+                    </div>
+                </div>
+                <div class="spotify-bar"></div>
+            </div>
+        </div>
+
+        <!-- ── COL 2: Heart frame + tie + bow + loml sticker ── -->
+        <div class="col-centre">
+
+            <div class="heart-group">
+                <img class="heart-frame" src="assets/images/1.png" alt="" draggable="false">
+                <img class="tie" src="../new assets/pink tie for the heart shaped photo frame.png" alt=""
+                    draggable="false">
+                <img class="bow" src="../new assets/White ribbon.png" alt="" draggable="false">
+            </div>
+
+            <img class="loml" src="../new assets/love of my life cut out .png" alt="love of my life" draggable="false">
+
+        </div>
+
+        <!-- ── COL 3: Pearl bow + caption + balloons ── -->
+        <div class="col-right">
+
+            <img class="pearl-chain" src="../new assets/pirls for the background decoration.png" alt=""
+                draggable="false">
+
+            <p class="caption">
+                happy birthday to the<br>
+                most beautiful soul ♡
+                <span class="num">lotes of love from Atif ♡</span>
+            </p>
+
+            <div class="balloons-main">
+                <img class="balloon-a" src="../new assets/3× Gold foil heart balloon.png" alt="heart balloons"
+                    draggable="false">
+                <img class="balloon-b" src="../new assets/3× Gold foil heart balloon.png" alt="" draggable="false">
+            </div>
+
+        </div>
+
+    </div>
+
+    <p class="hint">tap anywhere to continue ♡</p>
+
+    <!-- ══ HIDDEN YOUTUBE PLAYER — Perfect by Ed Sheeran, starts at 52s ══ -->
+    <div id="yt-player-wrap"
+        style="position:fixed;width:1px;height:1px;bottom:0;left:0;overflow:hidden;pointer-events:none;z-index:-1;">
+        <div id="yt-player"></div>
+    </div>
+
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        /* ── YouTube Player ── */
+        var ytPlayer;
+        var ytReady = false;
+        var pendingPlay = false;
+
+        // "Perfect" by Ed Sheeran — official audio
+        // Video ID: 2Vv-BfVoq4g  (Ed Sheeran - Perfect)
+        var SONG_ID = '2Vv-BfVoq4g';
+        var START_AT = 52; // seconds
+
+        window.onYouTubeIframeAPIReady = function () {
+            ytPlayer = new YT.Player('yt-player', {
+                height: '1',
+                width: '1',
+                videoId: SONG_ID,
+                playerVars: {
+                    start: START_AT,
+                    autoplay: 0,
+                    controls: 0,
+                    disablekb: 1,
+                    fs: 0,
+                    iv_load_policy: 3,
+                    modestbranding: 1,
+                    rel: 0,
+                    origin: window.location.origin || '*'
+                },
+                events: {
+                    onReady: function (e) {
+                        ytReady = true;
+                        // Pre-buffer: cue but don't play yet so it starts instantly on tap
+                        e.target.cueVideoById({ videoId: SONG_ID, startSeconds: START_AT });
+                        if (pendingPlay) doPlay();
+                    }
+                }
+            });
+        };
+
+        function doPlay() {
+            if (ytReady && ytPlayer) {
+                ytPlayer.seekTo(START_AT, true);
+                ytPlayer.setVolume(80);
+                ytPlayer.playVideo();
+                // Store timestamp so gallery.html can calculate elapsed time
+                sessionStorage.setItem('musicStarted', Date.now().toString());
+                sessionStorage.setItem('musicStartSec', START_AT.toString());
+            }
+        }
+
+        /* ── Click anywhere → play + navigate ── */
+        document.addEventListener('click', function onFirstClick() {
+            document.removeEventListener('click', onFirstClick);
+
+            if (ytReady) {
+                doPlay();
+            } else {
+                pendingPlay = true; // will play as soon as player is ready
+            }
+
+            // Navigate after a short beat so the music kicks in first
+            setTimeout(function () {
+                window.location.href = 'gallery.html';
+            }, 650);
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<style>
+    .box {
+        position: relative;
+        width: 250px;
+        border: 1px solid #ccc;
+        display: inline-block;
+        margin: 5px;
+        background: #fff;
+    }
+
+    .cake {
+        width: 100%;
+        display: block;
+    }
+
+    .slice {
+        width: 53.21%;
+        position: absolute;
+        opacity: 0.7;
+        mix-blend-mode: multiply;
+    }
+
+    .label {
+        text-align: center;
+        font-family: monospace;
+        font-size: 11px;
+    }
+</style>
+
+<body style="background: #eee; text-align: center;">
+
+    <script>
+        const tops = [20, 22, 24, 26];
+        const rights = [-10, -12, -14, -16];
+
+        tops.forEach(t => {
+            rights.forEach(r => {
+                document.write(`
+        <div class="box">
+          <div class="label">top: ${t}% | right: ${r}%</div>
+          <div style="position:relative;">
+            <img class="cake" src="../new assets/cake with cut out .png">
+            <img class="slice" src="../new assets/the cut pice of the cake .png" style="top: ${t}%; right: ${r}%;">
+          </div>
+        </div>
+      `);
+            });
+            document.write('<br>');
+        });
+    </script>
+
+</body>
+
+</html>

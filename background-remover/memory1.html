@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Memory ♡</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            width: 100%;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            background-color: #1e0505;
+            background-image:
+                linear-gradient(rgba(255, 200, 150, 0.075) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 200, 150, 0.075) 1px, transparent 1px),
+                radial-gradient(ellipse at 50% 40%, rgba(140, 28, 28, 0.65) 0%, transparent 60%);
+            background-size: 42px 42px, 42px 42px, 100% 100%;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 28%, rgba(0, 0, 0, 0.65) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ══════════════════════════════════
+           CORNER FLOWERS
+           Asset = TOP-RIGHT corner naturally
+        ══════════════════════════════════ */
+        .cf {
+            position: fixed;
+            width: clamp(100px, 16vw, 200px);
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.92;
+        }
+
+        /* Each corner = 90° clockwise step */
+        .cf.tr {
+            top: 0;
+            right: 0;
+            transform: rotate(0deg);
+        }
+
+        .cf.br {
+            bottom: 0;
+            right: 0;
+            transform: rotate(90deg);
+        }
+
+        .cf.bl {
+            bottom: 0;
+            left: 0;
+            transform: rotate(180deg);
+        }
+
+        .cf.tl {
+            top: 0;
+            left: 0;
+            transform: rotate(270deg);
+        }
+
+        /* ══════════════════════════════════
+           PAGE
+        ══════════════════════════════════ */
+        .page {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100dvh;
+            padding-bottom: 100px;
+            opacity: 0;
+            animation: fadeIn 1.8s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ══════════════════════════════════
+           BULBS — full 100vw
+        ══════════════════════════════════ */
+        .bulbs-wrap {
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .bulbs-img {
+            width: 100%;
+            display: block;
+            mix-blend-mode: screen;
+            filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
+        }
+
+        /* ══════════════════════════════════
+           NOTES
+        ══════════════════════════════════ */
+        .notes-row {
+            width: 100%;
+            max-width: 820px;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 clamp(50px, 8vw, 120px);
+            margin-top: 16px;
+            gap: 16px;
+        }
+
+        .note {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            font-weight: 500;
+            line-height: 1.8;
+            color: rgba(255, 220, 180, 0.9);
+            text-shadow: 0 0 14px rgba(180, 60, 60, 0.35);
+        }
+
+        .note.left {
+            text-align: right;
+            transform: rotate(-2deg);
+        }
+
+        .note.right {
+            text-align: left;
+            transform: rotate(2deg);
+        }
+
+        /* ══════════════════════════════════
+           CAMERA SECTION
+        ══════════════════════════════════ */
+        .camera-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        /* Desktop: stickers sit left/right of camera in a row */
+        .camera-with-stickers {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: center;
+            gap: clamp(10px, 2vw, 30px);
+            width: 100%;
+            padding: 0 clamp(10px, 4vw, 60px);
+        }
+
+        /* Camera wrap */
+        .camera-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .camera-img {
+            display: block;
+            width: clamp(280px, 46vw, 510px);
+            filter:
+                drop-shadow(0 22px 70px rgba(0, 0, 0, 0.92)) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.75));
+            position: relative;
+            z-index: 5;
+        }
+
+        /* LCD newspaper overlay */
+        .lcd-overlay,
+        .lcd-overlay-2 {
+            position: absolute;
+            left: 9%;
+            top: 39%;
+            width: 44%;
+            height: 43%;
+            background-image: url('../new assets/Newspaper texture PNG.jpg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .lcd-overlay {
+            mix-blend-mode: overlay;
+            opacity: 0.82;
+            z-index: 7;
+        }
+
+        .lcd-overlay-2 {
+            mix-blend-mode: multiply;
+            opacity: 0.38;
+            z-index: 8;
+        }
+
+        .cam-nav {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            cursor: pointer;
+        }
+
+        /* Desktop sticker columns */
+        .sticker-col {
+            display: flex;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+
+        .fav-sticker {
+            width: clamp(100px, 14vw, 165px);
+            transform: rotate(-8deg);
+            filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.65));
+            display: block;
+        }
+
+        .girl-sticker {
+            width: clamp(78px, 10vw, 115px);
+            transform: rotate(13deg);
+            filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.65));
+            display: block;
+        }
+
+        /* Mobile sticker row — hidden on desktop */
+        .sticker-row-mobile {
+            display: none;
+        }
+
+        /* ══════════════════════════════════
+           HAPPY BIRTHDAY
+           The asset is portrait — rotated 90deg to read horizontal.
+           To stop clipping: contain inside a fixed-height wrapper.
+           Visual width after rotation = original CSS width.
+           Visual height after rotation = original CSS height (the long side).
+           We constrain with a wrapper whose width = the rotated visual width.
+        ══════════════════════════════════════════ */
+        .hb-section {
+            margin-top: 60px;
+            display: flex;
+            justify-content: center;
+            /* overflow hidden so rotated image doesn't bleed sideways */
+            overflow: hidden;
+            width: 100%;
+            padding: 0;
+        }
+
+        .hb-img {
+            transform: rotate(90deg);
+            /* width here = visual HEIGHT after rotation — keep large */
+            width: clamp(200px, 38vw, 360px);
+            flex-shrink: 0;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.75));
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: fixed;
+            color: rgba(220, 80, 70, 0.28);
+            animation: floatHeart linear infinite;
+            pointer-events: none;
+            z-index: 2;
+            user-select: none;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: 0.85;
+            }
+
+            92% {
+                opacity: 0.2;
+            }
+
+            100% {
+                transform: translateY(-115px) rotate(22deg);
+                opacity: 0;
+            }
+        }
+
+        .hint {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            font-size: 1.05rem;
+            letter-spacing: 0.14em;
+            color: rgba(230, 160, 110, 0.48);
+            pointer-events: none;
+            z-index: 200;
+            opacity: 0;
+            animation: fadeIn 1s 4s ease forwards;
+        }
+
+        /* ══════════════════════════════════════════
+           TABLET — max 780px
+           Camera still in row but smaller, tighter
+        ══════════════════════════════════════════ */
+        @media (max-width: 780px) {
+            .cf {
+                width: clamp(85px, 18vw, 140px);
+            }
+
+            .notes-row {
+                padding: 0 clamp(28px, 5vw, 70px);
+                gap: 10px;
+            }
+
+            .note {
+                font-size: clamp(1rem, 3.2vw, 1.2rem);
+            }
+
+            .camera-img {
+                width: clamp(240px, 52vw, 400px);
+            }
+
+            .fav-sticker {
+                width: clamp(88px, 17vw, 135px);
+            }
+
+            .girl-sticker {
+                width: clamp(68px, 13vw, 105px);
+            }
+
+            .camera-with-stickers {
+                gap: 6px;
+                padding: 0 16px;
+            }
+        }
+
+        /* ══════════════════════════════════════════
+           MOBILE — max 600px
+           Camera full width, stickers go BELOW in a row
+        ══════════════════════════════════════════ */
+        @media (max-width: 600px) {
+            .cf {
+                width: clamp(80px, 24vw, 120px);
+            }
+
+            /* Notes stack vertically */
+            .notes-row {
+                flex-direction: column;
+                align-items: center;
+                padding: 0 18px;
+                gap: 0px;
+                margin-top: 8px;
+            }
+
+            .note {
+                text-align: center !important;
+                transform: none !important;
+                font-size: clamp(1.1rem, 4.5vw, 1.25rem);
+            }
+
+            /* Camera row: camera only, centred */
+            .camera-with-stickers {
+                flex-direction: column;
+                align-items: center;
+                gap: 0;
+                padding: 0 12px;
+            }
+
+            /* Hide desktop sidebar sticker columns */
+            .sticker-col {
+                display: none !important;
+            }
+
+            /* Camera full mobile width */
+            .camera-img {
+                width: clamp(280px, 90vw, 400px);
+            }
+
+            /* Show mobile sticker row BELOW camera */
+            .sticker-row-mobile {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-start;
+                width: clamp(280px, 90vw, 400px);
+                margin-top: 14px;
+                padding: 0 8px;
+            }
+
+            .sticker-row-mobile .fav-sticker {
+                width: clamp(110px, 35vw, 150px);
+                transform: rotate(-7deg);
+                display: block;
+            }
+
+            .sticker-row-mobile .girl-sticker {
+                width: clamp(80px, 26vw, 110px);
+                transform: rotate(12deg);
+                display: block;
+            }
+
+            .hb-section {
+                margin-top: 30px;
+                /* On mobile, cap section height so the rotated image fits */
+                max-height: clamp(160px, 50vw, 280px);
+                align-items: center;
+            }
+
+            /* On mobile: width controls visual HEIGHT after rotation.
+               Keep it smaller so the rotated LONG side fits in viewport width */
+            .hb-img {
+                width: clamp(150px, 55vw, 250px);
+            }
+        }
+
+        /* ══════════════════════════════════
+           TINY PHONES — max 380px
+        ══════════════════════════════════ */
+        @media (max-width: 380px) {
+            .cf {
+                width: 70px;
+            }
+
+            .camera-img {
+                width: 92vw;
+            }
+
+            .sticker-row-mobile {
+                width: 92vw;
+            }
+
+            .sticker-row-mobile .fav-sticker {
+                width: 32vw;
+            }
+
+            .sticker-row-mobile .girl-sticker {
+                width: 24vw;
+            }
+
+            .note {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Floating hearts -->
+    <span class="heart"
+        style="left:7%;  top:60%; font-size:1rem;   animation-duration:7s;   animation-delay:0s;">♡</span>
+    <span class="heart"
+        style="left:17%; top:72%; font-size:0.72rem; animation-duration:10s;  animation-delay:2.3s;">♡</span>
+    <span class="heart"
+        style="left:84%; top:61%; font-size:1.15rem; animation-duration:6.5s; animation-delay:0.9s;">♡</span>
+    <span class="heart"
+        style="left:93%; top:45%; font-size:0.82rem; animation-duration:8.5s; animation-delay:3.2s;">♡</span>
+    <span class="heart"
+        style="left:51%; top:78%; font-size:0.62rem; animation-duration:9s;   animation-delay:1.7s;">♡</span>
+
+    <!-- Corner flowers — TR=original, TL=flipX, BR=flipY, BL=flipXY -->
+    <img class="cf tr" src="../new assets/upper corner flowers asset in corner shape.png" alt="">
+    <img class="cf tl" src="../new assets/upper corner flowers asset in corner shape.png" alt="">
+    <img class="cf br" src="../new assets/upper corner flowers asset in corner shape.png" alt="">
+    <img class="cf bl" src="../new assets/upper corner flowers asset in corner shape.png" alt="">
+
+    <div class="page">
+
+        <!-- ── BULBS — edge to edge ── -->
+        <div class="bulbs-wrap">
+            <img class="bulbs-img" src="../new assets/bulbs ribbon .png" alt="string lights" draggable="false">
+        </div>
+
+        <!-- ── NOTES ── -->
+        <div class="notes-row">
+            <p class="note left">
+                you make every<br>
+                ordinary moment<br>
+                feel like magic ♡
+            </p>
+            <p class="note right">
+                every photo<br>
+                tells a story —<br>
+                ours is my favourite
+            </p>
+        </div>
+
+        <!-- ── CAMERA SECTION ── -->
+        <div class="camera-section">
+
+            <!-- Desktop: [fav] [camera] [girl] row -->
+            <div class="camera-with-stickers">
+
+                <div class="sticker-col">
+                    <img class="fav-sticker" src="../new assets/favourate person cutour .png" alt="favourite person"
+                        draggable="false">
+                </div>
+
+                <div class="camera-wrap">
+                    <img class="camera-img" src="../new assets/Vintage rangefinder camera PNG.png" alt="vintage camera"
+                        draggable="false">
+                    <div class="lcd-overlay"></div>
+                    <div class="lcd-overlay-2"></div>
+                    <a class="cam-nav" href="memory2.html" aria-label="next page"></a>
+                </div>
+
+                <div class="sticker-col">
+                    <img class="girl-sticker" src="../new assets/my girl cut out heart shaped.png" alt="my girl"
+                        draggable="false">
+                </div>
+
+            </div>
+
+            <!-- Mobile only: stickers BELOW camera in a row -->
+            <div class="sticker-row-mobile">
+                <img class="fav-sticker" src="../new assets/favourate person cutour .png" alt="favourite person"
+                    draggable="false">
+                <img class="girl-sticker" src="../new assets/my girl cut out heart shaped.png" alt="my girl"
+                    draggable="false">
+            </div>
+
+        </div>
+
+        <!-- ── HAPPY BIRTHDAY ── -->
+        <div class="hb-section">
+            <img class="hb-img" src="../new assets/happy birthday below the camera .png" alt="happy birthday"
+                draggable="false">
+        </div>
+
+    </div>
+
+    <p class="hint">tap the camera ♡</p>
+
+</body>
+
+</html>

@@ -1,0 +1,1011 @@
+/* ============================================================
+   VINTAGE SLAM BOOK — PHASE 2: Visual Depth & Texture System
+   ============================================================ */
+
+/* ── GOOGLE FONTS ── */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@400;600&display=swap');
+
+/* ── DESIGN TOKENS ── */
+:root {
+  --cream: #f5e6cc;
+  --paper: #fdf6e3;
+  --warm-brown: #7a4825;
+  --muted-rose: #b07070;
+  --soft-gold: #c8a84b;
+  --dark-brown: #3b2110;
+  --ink: #2e1f0e;
+  --grain-opacity: 0.06;
+}
+
+/* ── RESET ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================
+   BACKGROUND SYSTEM — Warm Wooden Desk Surface
+   Simulates a dark wood table using layered gradients.
+   Real asset (dark wood table texture.png) overlaid above.
+   ============================================================ */
+body {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--ink);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+
+  /* Base: dark warm wood gradient simulated */
+  background-color: #1e1007;
+  background-image:
+    repeating-linear-gradient(90deg,
+      transparent,
+      transparent 3px,
+      rgba(255, 220, 150, 0.02) 3px,
+      rgba(255, 220, 150, 0.02) 6px),
+    repeating-linear-gradient(180deg,
+      transparent,
+      transparent 40px,
+      rgba(0, 0, 0, 0.08) 40px,
+      rgba(0, 0, 0, 0.08) 42px);
+}
+
+/* ── CINEMATIC WARM LIGHTING VIGNETTE ── */
+/* Creates a warm center illumination, darkening the edges
+   like a photograph taken under a candle lamp */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%,
+      rgba(255, 240, 200, 0.08) 0%,
+      rgba(0, 0, 0, 0.52) 100%);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* ── BOOK PAGE CONTAINER ── */
+.book-page {
+  position: relative;
+  width: min(860px, 100vw);
+  height: min(940px, 100vh);
+  background: transparent;
+}
+
+/* ============================================================
+   BACKGROUND TEXTURE LAYER
+   Uses the real "dark wood table texture.png" as the desk.
+   Grain overlay + noise simulated with CSS on top.
+   ============================================================ */
+* The realistic desk surface placed at the very back */ .table-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background-image: url('assets/images/dark\ wood\ table\ texcture.png');
+  background-size: cover;
+  background-position: center;
+  z-index: 1;
+  /* Lowest z-index so everything else goes on top */
+}
+
+/* CSS grain simulation on top of texture */
+.background-texture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Fine noise pattern */
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  background-size: 180px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ── GLOBAL GRAIN OVERLAY (subtle paper fiber on all pages) ── */
+.paper-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  background-image: url('subtitle\ paper\ grain\ overlay\ texcture.png');
+  background-size: cover;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.handwritten {
+  font-family: 'Caveat', cursive;
+  color: var(--dark-brown);
+  font-size: 1.25rem;
+  line-height: 1.8;
+}
+
+h1,
+h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* ============================================================
+   INTERACTION AREA — No visible styling
+   ============================================================ */
+.interaction-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 100;
+  background: transparent;
+  display: block;
+  text-decoration: none;
+}
+
+/* ============================================================
+   ASSET PLACEHOLDER BASE
+   Provides paper-like surface with organic shadows.
+   ============================================================ */
+.asset-placeholder {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+  /* Deep multi-layer shadow for physical lift */
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.30),
+    0 3px 8px rgba(0, 0, 0, 0.18),
+    inset 0 1px 3px rgba(255, 255, 255, 0.2);
+}
+
+/* ============================================================
+   INDEX PAGE — ENVELOPE
+   ============================================================ */
+
+/* Main envelope — uses real PNG asset */
+.envelope-container {
+  width: 660px;
+  height: 440px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-0.8deg);
+  background: none;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    0 5px 15px rgba(0, 0, 0, 0.30);
+}
+
+.envelope-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: sepia(0.15) brightness(0.95);
+}
+
+/* Wax Seal — uses real PNG asset, centered on envelope flap */
+.wax-seal {
+  width: 110px;
+  height: 110px;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: none;
+  box-shadow: none;
+  z-index: 10;
+}
+
+.wax-seal img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  transition: filter 0.4s ease;
+}
+
+.wax-seal:hover img {
+  filter: drop-shadow(0 8px 18px rgba(200, 168, 75, 0.55));
+}
+
+/* ── Decorative stamp on envelope (top-right corner) ── */
+.envelope-stamp {
+  width: 90px;
+  height: 110px;
+  top: 22px;
+  right: 26px;
+  background: none;
+  box-shadow: none;
+  z-index: 5;
+  transform: rotate(4deg);
+}
+
+.envelope-stamp img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: sepia(0.4) brightness(0.85);
+  opacity: 0.85;
+}
+
+/* ── Feather decoration (left side on index) ── */
+.envelope-feather {
+  width: 90px;
+  height: 200px;
+  top: 65%;
+  left: 4%;
+  background: none;
+  box-shadow: none;
+  z-index: 3;
+  transform: rotate(-20deg);
+}
+
+.envelope-feather img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: sepia(0.25) brightness(0.9) opacity(0.8);
+}
+
+/* ── CSS Coffee Stain (top left corner, invisible button) ── */
+.coffee-stain {
+  width: 90px;
+  height: 90px;
+  top: 8%;
+  left: 5%;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  z-index: 2;
+}
+
+.coffee-stain img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.6;
+  filter: sepia(0.5) brightness(0.8);
+}
+
+/* ── CSS Tape Strip (horizontal, decorative) ── */
+.css-tape {
+  width: 120px;
+  height: 28px;
+  background-color: rgba(255, 245, 200, 0.55);
+  border: 1px solid rgba(200, 180, 120, 0.3);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.12),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(1px);
+  border-radius: 3px;
+  position: absolute;
+  z-index: 20;
+}
+
+/* ── CSS Dried Rose Silhouette ── */
+.css-rose {
+  width: 70px;
+  height: 70px;
+  border-radius: 50% 45% 55% 40%;
+  background: radial-gradient(circle at 40% 40%, #8b3a3a, #4a1010 80%);
+  box-shadow:
+    0 4px 14px rgba(80, 20, 20, 0.45),
+    inset 0 2px 4px rgba(200, 100, 100, 0.3);
+  position: absolute;
+  z-index: 4;
+}
+
+/* ── CSS Coffee Ring ── */
+.css-coffee-ring {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 7px solid rgba(90, 55, 20, 0.22);
+  box-shadow:
+    0 0 0 3px rgba(90, 55, 20, 0.08),
+    inset 0 0 6px rgba(90, 55, 20, 0.1);
+  position: absolute;
+  background: transparent;
+  z-index: 3;
+}
+
+/* ============================================================
+   MEMORY 1 — POLAROID PAGE
+   ============================================================ */
+
+/* Polaroid Frame — uses real taped polaroid asset */
+.polaroid-container {
+  width: 290px;
+  height: 340px;
+  top: 15%;
+  left: 8%;
+  background: #f8f3e8;
+  padding: 12px;
+  padding-bottom: 55px;
+  transform: rotate(-4.5deg);
+
+  /* Polaroid physical depth */
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.42),
+    0 4px 10px rgba(0, 0, 0, 0.22),
+    inset 0 1px 3px rgba(255, 255, 255, 0.5);
+
+  transition: transform 0.6s ease, box-shadow 0.6s ease;
+}
+
+/* Gentle lift on hover — no scale */
+.polaroid-container:hover {
+  transform: rotate(-4.5deg) translateY(-6px);
+  box-shadow:
+    0 26px 55px rgba(0, 0, 0, 0.5),
+    0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+.polaroid-photo-area {
+  width: 100%;
+  height: 100%;
+  background: #2a2a2a;
+  position: relative;
+  overflow: hidden;
+}
+
+.polaroid-photo-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: sepia(0.3) brightness(0.92) contrast(1.05);
+}
+
+/* Handwritten caption at the bottom of the polaroid */
+.polaroid-caption {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: 1rem;
+  color: var(--dark-brown);
+}
+
+/* Hidden note overlay */
+.hidden-note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(253, 248, 235, 0.97);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  opacity: 0;
+  transition: opacity 1.6s ease-in-out;
+  pointer-events: none;
+}
+
+.hidden-note.revealed {
+  opacity: 1;
+}
+
+/* Tape strip on the polaroid top */
+.polaroid-tape {
+  width: 80px;
+  height: 24px;
+  background: rgba(255, 250, 200, 0.6);
+  border: 1px solid rgba(200, 180, 100, 0.3);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  z-index: 5;
+}
+
+/* Dried flowers (real asset) */
+.decorative-flower {
+  width: 200px;
+  height: 200px;
+  top: 56%;
+  right: 10%;
+  background: none;
+  box-shadow: none;
+  transform: rotate(180deg);
+  z-index: 2;
+}
+
+.decorative-flower img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: sepia(0.2) brightness(0.88) opacity(0.85);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+}
+
+/* Paperclip (real asset) */
+.paperclip {
+  width: 38px;
+  height: 100px;
+  top: -18px;
+  right: 16px;
+  background: none;
+  box-shadow: none;
+  z-index: 5;
+  transform: rotate(22deg);
+}
+
+.paperclip img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1px 3px 5px rgba(0, 0, 0, 0.4));
+  transition: filter 0.3s ease;
+}
+
+.paperclip:hover img {
+  filter: drop-shadow(2px 5px 8px rgba(0, 0, 0, 0.55));
+}
+
+/* CSS Rose decoration (page corner) */
+.css-rose-corner {
+  width: 55px;
+  height: 55px;
+  border-radius: 50% 45% 55% 40%;
+  background: radial-gradient(circle at 40% 40%, #9b4040, #5a1515 80%);
+  box-shadow:
+    0 4px 14px rgba(80, 20, 20, 0.45),
+    inset 0 2px 4px rgba(200, 100, 100, 0.3);
+  position: absolute;
+  top: 12%;
+  right: 6%;
+  z-index: 3;
+  transform: rotate(-30deg);
+}
+
+/* Butterflies (real asset) */
+.butterfly-decor {
+  width: 150px;
+  height: 120px;
+  top: 5%;
+  right: 8%;
+  background: none;
+  box-shadow: none;
+  z-index: 3;
+  transform: rotate(-10deg);
+}
+
+.butterfly-decor img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)) opacity(0.85);
+}
+
+/* ============================================================
+   MEMORY 2 — TORN LETTER PAGE
+   Paper sheet background with coffee stain and stamp.
+   ============================================================ */
+
+/* Full page torn paper background */
+.torn-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.torn-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+  filter: sepia(0.3) brightness(0.95);
+  mix-blend-mode: multiply;
+}
+
+/* Letter paper sheet */
+.torn-letter {
+  width: 500px;
+  min-height: 580px;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%) rotate(0.6deg);
+  padding: 50px 42px 42px;
+
+  /* Aged paper surface */
+  background-color: #f8f0db;
+  background-image:
+    repeating-linear-gradient(0deg,
+      transparent,
+      transparent 30px,
+      rgba(130, 90, 40, 0.06) 30px,
+      rgba(130, 90, 40, 0.06) 31px);
+  border-radius: 3px 4px 10px 14px;
+
+  /* Layered paper shadow */
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.40),
+    0 4px 12px rgba(0, 0, 0, 0.20),
+    inset 0 2px 6px rgba(0, 0, 0, 0.05);
+
+  z-index: 10;
+}
+
+/* Fold corner pseudo-element */
+.torn-letter::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(225deg,
+      #c8a84b 45%,
+      #f8f0db 50%);
+  box-shadow: -2px -2px 6px rgba(0, 0, 0, 0.15);
+  border-radius: 0 0 10px 0;
+}
+
+/* Stamp (real asset) */
+.stamp {
+  width: 80px;
+  height: 100px;
+  top: 16px;
+  right: 16px;
+  background: none;
+  box-shadow: none;
+  transform: rotate(-8deg);
+  z-index: 15;
+}
+
+.stamp img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: sepia(0.4) brightness(0.8);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  opacity: 0.9;
+}
+
+/* Coffee stain on the letter */
+.letter-coffee-stain {
+  width: 110px;
+  height: 110px;
+  bottom: 30px;
+  right: -30px;
+  background: none;
+  box-shadow: none;
+  z-index: 2;
+  transform: rotate(-12deg);
+}
+
+.letter-coffee-stain img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.5;
+  filter: sepia(0.6) brightness(0.75) saturate(0.8);
+}
+
+/* Blue vintage frame decoration (left side) */
+.vintage-frame-decor {
+  width: 120px;
+  height: 155px;
+  top: 15%;
+  left: 5%;
+  background: none;
+  box-shadow: none;
+  z-index: 5;
+  transform: rotate(-5deg);
+}
+
+.vintage-frame-decor img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: sepia(0.2) brightness(0.85) opacity(0.7);
+}
+
+/* ============================================================
+   GALLERY PAGE — Scattered Polaroids
+   ============================================================ */
+
+.scatter-polaroid-1 {
+  width: 210px;
+  height: 255px;
+  top: 8%;
+  left: 7%;
+  transform: rotate(11deg);
+  background: #f4ede0;
+  padding: 10px;
+  padding-bottom: 45px;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.38),
+    0 3px 8px rgba(0, 0, 0, 0.18);
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.scatter-polaroid-1:hover {
+  transform: rotate(11deg) translateY(-5px);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.scatter-polaroid-2 {
+  width: 230px;
+  height: 275px;
+  top: 46%;
+  right: 8%;
+  transform: rotate(-7deg);
+  background: #f4ede0;
+  padding: 10px;
+  padding-bottom: 45px;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.38),
+    0 3px 8px rgba(0, 0, 0, 0.18);
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.scatter-polaroid-2:hover {
+  transform: rotate(-7deg) translateY(-5px);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.scatter-polaroid-3 {
+  width: 190px;
+  height: 230px;
+  top: 55%;
+  left: 18%;
+  transform: rotate(4deg);
+  background: #f4ede0;
+  padding: 10px;
+  padding-bottom: 45px;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.38),
+    0 3px 8px rgba(0, 0, 0, 0.18);
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.scatter-polaroid-3:hover {
+  transform: rotate(4deg) translateY(-5px);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Photo area inside gallery polaroids */
+.scatter-photo-area {
+  width: 100%;
+  height: 80%;
+  background: #2a2424;
+  overflow: hidden;
+  position: relative;
+}
+
+.scatter-photo-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.35) brightness(0.9);
+}
+
+/* Polaroid label */
+.scatter-label {
+  width: 100%;
+  text-align: center;
+  margin-top: 6px;
+  font-family: 'Caveat', cursive;
+  font-size: 0.95rem;
+  color: var(--dark-brown);
+}
+
+/* Camera (real asset) — main navigation element */
+.camera-lens {
+  width: 180px;
+  height: 180px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: none;
+  box-shadow: none;
+  border-radius: 50%;
+  z-index: 10;
+}
+
+.camera-lens img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6)) brightness(0.9);
+  transition: filter 0.4s ease;
+}
+
+.camera-lens:hover img {
+  filter: drop-shadow(0 16px 30px rgba(200, 168, 75, 0.4)) brightness(1.0);
+}
+
+/* Polaroid camera decor (gallery, non-interactive) */
+.polaroid-camera-decor {
+  width: 120px;
+  height: 120px;
+  top: 5%;
+  right: 5%;
+  background: none;
+  box-shadow: none;
+  z-index: 3;
+  transform: rotate(12deg);
+}
+
+.polaroid-camera-decor img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: sepia(0.4) brightness(0.8) opacity(0.75);
+}
+
+/* ============================================================
+   FINAL PAGE — CSS CAKE
+   Layered div cake with 3D sponge illusion.
+   ============================================================ */
+.cake-scene {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* The candles */
+.cake-candles {
+  display: flex;
+  gap: 18px;
+  margin-bottom: -4px;
+  z-index: 5;
+}
+
+.candle {
+  width: 10px;
+  height: 28px;
+  background: linear-gradient(180deg, #f5d5c0 0%, #e8b89a 100%);
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.candle::before {
+  content: "•";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.1rem;
+  color: #f5a623;
+  text-shadow: 0 0 6px #ffcc44, 0 0 12px rgba(255, 180, 0, 0.6);
+}
+
+/* Cake container */
+.cake-container {
+  width: 320px;
+  height: 180px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Sponge (bottom base, revealed when slice moves) */
+.cake-base {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 4px 4px 10px 10px;
+  overflow: hidden;
+  /* Sponge layering with gradients */
+  background:
+    /* Cream frosting top */
+    linear-gradient(180deg,
+      #fffde4 0%, #fff0b0 14%,
+      /* First sponge layer */
+      #d4906a 15%, #c47850 30%,
+      /* Cream middle */
+      #fff7d8 31%, #ffe8a0 38%,
+      /* Second sponge layer */
+      #d4906a 39%, #c47850 54%,
+      /* Bottom plate */
+      #8b5a2b 55%, #7a4a20 100%);
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.4),
+    inset 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Cake left-cut reveal face (the cross section) */
+.cake-base::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 90px;
+  height: 100%;
+  background:
+    linear-gradient(180deg,
+      #fff9e0 0%, #ffe8aa 14%,
+      #c8724c 15%, #b86038 30%,
+      #fff3cc 31%, #ffdf8c 38%,
+      #c8724c 39%, #b86038 54%,
+      #795020 55%, #6a3f16 100%);
+  box-shadow: inset -8px 0 16px rgba(0, 0, 0, 0.25);
+}
+
+/* The cake message hidden behind the slice */
+.cake-message {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+  transition-delay: 1.2s;
+  z-index: 2;
+}
+
+.cake-message.revealed {
+  opacity: 1;
+}
+
+.cake-message h1 {
+  font-size: 1.8rem;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.cake-message p {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* The sliding frosting slice — sits on top of everything */
+.cake-slice {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  border-radius: 4px 4px 10px 10px;
+  transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Cake frosting layers */
+  background:
+    linear-gradient(180deg,
+      /* Frosting top */
+      #fff8e1 0%, #ffeaa0 8%,
+      /* Top sponge */
+      #e8a070 9%, #d88850 22%,
+      /* Middle cream */
+      #fffce0 23%, #ffe8a8 30%,
+      /* Bottom sponge */
+      #e8a070 31%, #d88850 46%,
+      /* Plate */
+      #a0703a 47%, #8b5a28 100%);
+
+  /* Frosting drips on the edge */
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.38),
+    0 2px 8px rgba(0, 0, 0, 0.20),
+    inset 0 2px 6px rgba(255, 255, 255, 0.25);
+
+  /* Visible right edge separation */
+  border-right: 3px solid rgba(100, 60, 20, 0.35);
+}
+
+/* Frosting wavy top on the slice */
+.cake-slice::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -4px;
+  right: -4px;
+  height: 14px;
+  background: linear-gradient(90deg, #fff9d0, #ffe899, #fff9d0);
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -2px 6px rgba(200, 168, 75, 0.3);
+}
+
+/* Shadow the slice casts on the base (the separation illusion) */
+.cake-slice::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+}
+
+.cake-slice.open {
+  transform: translateX(230px);
+}
+
+/* Invisible interaction area (the whole cake area) */
+.cake-container .interaction-area {
+  z-index: 10;
+}
+
+/* ── Dried flowers scattered on final page ── */
+.final-flowers {
+  width: 180px;
+  height: 180px;
+  top: 5%;
+  right: 6%;
+  background: none;
+  box-shadow: none;
+  z-index: 2;
+  transform: rotate(25deg);
+}
+
+.final-flowers img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.75;
+  filter: sepia(0.2) brightness(0.85) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
+}
+
+/* ── Folded paper (final page, bottom decoration) ── */
+.final-folded-paper {
+  width: 120px;
+  height: 90px;
+  bottom: 8%;
+  left: 8%;
+  background: none;
+  box-shadow: none;
+  z-index: 2;
+  transform: rotate(-8deg);
+}
+
+.final-folded-paper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.6;
+  filter: sepia(0.3);
+}
+
+/* ── Warm hint text ── */
+.hint-text {
+  position: absolute;
+  bottom: 50px;
+  width: 100%;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: 1.1rem;
+  color: rgba(200, 168, 75, 0.7);
+  letter-spacing: 0.05em;
+  z-index: 5;
+}

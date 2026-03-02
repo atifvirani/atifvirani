@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make a Wish ♡</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@1,400;1,600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Caveat', cursive;
+            /* Warm cream background matching site palette */
+            background: #fdf0f3;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(255, 200, 210, 0.38) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 40%, rgba(245, 170, 185, 0.25) 0%, transparent 55%);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Subtle vignette */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 300;
+            background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 45%, rgba(80, 20, 30, 0.14) 100%);
+        }
+
+        /* Decorative Pearls */
+        .pearl {
+            position: fixed;
+            width: clamp(6px, 1.5vw, 12px);
+            height: clamp(6px, 1.5vw, 12px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, #fde8ef 40%, #d4a0b0 90%);
+            box-shadow: 0 4px 10px rgba(160, 40, 70, 0.15), inset 0 -2px 4px rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            z-index: 5;
+            animation: floatPearl 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatPearl {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-15px) rotate(10deg);
+            }
+        }
+
+        /* Confetti pieces */
+        .cf {
+            position: fixed;
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 400;
+            animation: cfFall linear infinite;
+        }
+
+        @keyframes cfFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(600deg);
+                opacity: 0;
+            }
+        }
+
+        /* ════════════════════════════════════
+           MAIN SCENE — 3-column layout
+        ════════════════════════════════════ */
+        .scene {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 0.85fr;
+            align-items: center;
+            justify-items: center;
+            padding: 0 4vw;
+            gap: 0;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ════════════════════════════════════
+           LEFT — "MAKE A WISH" + bow
+        ════════════════════════════════════ */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            padding-left: 2vw;
+        }
+
+        .make-a-wish {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+            color: #c8304a;
+            line-height: 1.1;
+            letter-spacing: 0.01em;
+        }
+
+        /* Bow image */
+        .bow-img {
+            width: clamp(80px, 12vw, 150px);
+            filter: drop-shadow(0 6px 18px rgba(200, 80, 120, 0.22));
+            margin-top: 4px;
+        }
+
+        /* Small italic sub-line */
+        .make-sub {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+            color: rgba(160, 50, 80, 0.62);
+            letter-spacing: 0.08em;
+            margin-top: -6px;
+        }
+
+        /* ════════════════════════════════════
+           CENTRE — Cake + Slice (interactive)
+        ════════════════════════════════════ */
+        .cake-zone {
+            position: relative;
+            width: clamp(240px, 36vw, 420px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* The dark message card sits INSIDE the cake gap */
+        .message-card {
+            position: absolute;
+            right: 31%;
+            top: 44.5%;
+            width: 80%;
+            height: 41.5%;
+            background: #4a1525;
+            clip-path: polygon(15% 0, 100% 0, 100% 100%, 15% 100%, 0 50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            padding: 20px 20px 20px 20%;
+            /* adjust padding-left proportional to clip-path */
+            z-index: 2;
+            /* Hidden initially */
+            opacity: 0;
+            transform: scale(0.95);
+            transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s ease 0.1s;
+            cursor: pointer;
+        }
+
+        .cake-zone.slid .message-card {
+            opacity: 1;
+            transform: translateX(40%);
+        }
+
+        .msg-top {
+            font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+            color: rgba(255, 220, 230, 0.7);
+            font-family: 'Caveat', cursive;
+            margin-bottom: 5px;
+        }
+
+        .msg-main {
+            font-size: clamp(0.65rem, 1.25vw, 0.95rem);
+            color: #fde8ef;
+            text-align: center;
+            line-height: 1.45;
+            font-family: 'Caveat', cursive;
+        }
+
+        /* CAKE IMAGE — the main body */
+        .cake-img {
+            position: relative;
+            width: 100%;
+            z-index: 3;
+            filter: drop-shadow(0 18px 40px rgba(160, 40, 70, 0.28));
+            display: block;
+            pointer-events: none;
+            transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .cake-zone.slid .cake-img {
+            transform: translateX(-35%);
+        }
+
+        /* CUT SLICE — overlaid on top of gap, slides up-right on click */
+        .slice-wrap {
+            position: absolute;
+            right: 5.1%;
+            top: 29.1%;
+            width: 56.3%;
+            z-index: 1;
+            /* Behind the cake-img to hide edges perfectly */
+            transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+            transform: rotate(20deg);
+            transform-origin: bottom left;
+            cursor: pointer;
+            filter: drop-shadow(0 15px 25px rgba(160, 40, 70, 0.15));
+        }
+
+        .slice-wrap img {
+            width: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        .cake-zone.slid .slice-wrap {
+            /* Slide horizontally on the Z axis relative to layout, no rising up */
+            transform: translateX(65%) rotate(20deg);
+        }
+
+        /* Tap hint on slice */
+        .slice-hint {
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            color: rgba(160, 50, 80, 0.5);
+            white-space: nowrap;
+            font-family: 'Caveat', cursive;
+            letter-spacing: 0.08em;
+            pointer-events: none;
+            opacity: 0;
+            animation: fadeIn 1s 3.5s forwards;
+        }
+
+        /* LETTER OVERLAY */
+        #letterOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: url('assets/letter_bg.jpg') no-repeat center/cover;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #letterOverlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter-content {
+            width: 90%;
+            max-width: 600px;
+            height: 80vh;
+            overflow-y: auto;
+            color: #3e1b1b;
+            font-family: 'Caveat', cursive;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            line-height: 1.6;
+            padding: 30px;
+            padding-bottom: 80px;
+            /* space for button */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .letter-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .typewriter-text {
+            white-space: pre-wrap;
+        }
+
+        #goStartBtn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(62, 27, 27, 0.85);
+            color: #fde8ef;
+            border: 1px solid rgba(253, 232, 239, 0.3);
+            padding: 12px 28px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease, background 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.05em;
+        }
+
+        #goStartBtn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #goStartBtn:hover {
+            background: rgba(82, 37, 37, 0.95);
+        }
+
+        /* ════════════════════════════════════
+           RIGHT — Stats / numbers (match reference)
+        ════════════════════════════════════ */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 20px;
+            padding-right: 2vw;
+        }
+
+        .stat-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .stat-icon {
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            color: rgba(180, 60, 80, 0.6);
+        }
+
+        .stat-num {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+            font-weight: 700;
+            color: rgba(160, 50, 70, 0.7);
+            line-height: 1;
+        }
+
+        /* ════════════════════════════════════
+           BOTTOM HINT
+        ════════════════════════════════════ */
+        .hint {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+            color: #fff;
+            background: rgba(160, 40, 70, 0.7);
+            padding: 8px 24px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(160, 40, 70, 0.25);
+            pointer-events: none;
+            z-index: 500;
+            opacity: 0;
+            animation: fadeIn 1s 4s ease forwards;
+            transition: opacity 0.5s ease;
+            white-space: nowrap;
+        }
+
+        /* ════════════════════════════════════
+           MOBILE ≤ 600px
+        ════════════════════════════════════ */
+        @media (max-width: 600px) {
+
+            html,
+            body {
+                overflow-y: auto;
+                height: auto;
+            }
+
+            .scene {
+                position: relative;
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+                padding: 40px 20px 80px;
+                gap: 24px;
+                min-height: 100dvh;
+            }
+
+            .left-panel {
+                align-items: center;
+                padding: 0;
+                text-align: center;
+            }
+
+            .make-a-wish {
+                font-size: 3rem;
+            }
+
+            .cake-zone {
+                width: 78vw;
+                max-width: 320px;
+            }
+
+            .right-panel {
+                flex-direction: row;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+                gap: 32px;
+            }
+
+            .hint {
+                bottom: 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Confetti (start hidden, rain when slice clicks) -->
+    <div class="cf" id="cf1" style="left:12%;background:#e879a0;animation-duration:5.5s;animation-delay:9999s;"></div>
+    <div class="cf" id="cf2" style="left:24%;background:#f9d461;animation-duration:6.5s;animation-delay:9999s;"></div>
+    <div class="cf" id="cf3" style="left:38%;background:#a8d8f0;animation-duration:7s;  animation-delay:9999s;"></div>
+    <div class="cf" id="cf4" style="left:52%;background:#e07090;animation-duration:5s;  animation-delay:9999s;"></div>
+    <div class="cf" id="cf5" style="left:65%;background:#b5e7a0;animation-duration:6s;  animation-delay:9999s;"></div>
+    <div class="cf" id="cf6" style="left:78%;background:#e8b4d0;animation-duration:7.5s;animation-delay:9999s;"></div>
+    <div class="cf" id="cf7"
+        style="left:89%;background:#f9e08a;animation-duration:5.8s;animation-delay:9999s;width:5px;height:5px;"></div>
+    <div class="cf" id="cf8"
+        style="left:5%; background:#d090e0;animation-duration:8s;  animation-delay:9999s;width:5px;height:5px;"></div>
+    <div class="cf" id="cf9"
+        style="left:45%;background:#ffa0b0;animation-duration:6.2s;animation-delay:9999s;width:6px;height:4px;border-radius:50%;">
+    </div>
+    <div class="cf" id="cf10"
+        style="left:33%;background:#70d0e0;animation-duration:7.2s;animation-delay:9999s;width:5px;height:8px;"></div>
+    <div class="cf" id="cf11" style="left:70%;background:#f0c050;animation-duration:5.2s;animation-delay:9999s;"></div>
+    <div class="cf" id="cf12"
+        style="left:58%;background:#e070a0;animation-duration:8.5s;animation-delay:9999s;width:4px;height:4px;border-radius:50%;">
+    </div>
+
+    <!-- Pearls -->
+    <div class="pearl" style="top:15%; left:10%; animation-delay: 0s;"></div>
+    <div class="pearl" style="top:25%; left:85%; animation-delay: -2s; width:15px; height:15px;"></div>
+    <div class="pearl" style="top:75%; left:8%; animation-delay: -4s; width:8px; height:8px;"></div>
+    <div class="pearl" style="top:80%; left:88%; animation-delay: -1s;"></div>
+    <div class="pearl" style="top:45%; left:92%; animation-delay: -3s; width:10px; height:10px;"></div>
+    <div class="pearl" style="top:10%; left:60%; animation-delay: -5s; width:7px; height:7px;"></div>
+
+    <!-- ════ SCENE ════ -->
+    <div class="scene">
+
+        <!-- LEFT — Make a Wish + Bow -->
+        <div class="left-panel">
+            <div class="make-a-wish">MAKE<br>A WISH</div>
+            <p class="make-sub">close your eyes &amp; blow ♡</p>
+            <img class="bow-img" src="../new assets/White ribbon.png" alt="bow" draggable="false">
+        </div>
+
+        <!-- CENTRE — Cake with interactive slice -->
+        <div class="cake-zone" id="cakeZone">
+
+            <!-- Dark message card (revealed when slice slides) -->
+            <div class="message-card" id="msgCard">
+                <div class="msg-top">🎉 yayy</div>
+                <div class="msg-main">
+                    happy birthday<br>
+                    gorgeous<br>
+                    you are finally<br>
+                    18!!!
+                </div>
+            </div>
+
+            <!-- Main cake body -->
+            <img class="cake-img" src="../new assets/cake with cut out .png" alt="birthday cake" draggable="false">
+
+            <!-- Slice sitting in the cutout gap — click to slide it away -->
+            <div class="slice-wrap" id="sliceWrap">
+                <img src="../new assets/the cut pice of the cake .png" alt="cake slice" draggable="false">
+                <span class="slice-hint">tap to pull out ✂️</span>
+            </div>
+
+        </div>
+
+        <!-- RIGHT — counter stats (matching reference aesthetic) -->
+        <div class="right-panel">
+            <div class="stat-block">
+                <span class="stat-icon">♡</span>
+                <span class="stat-num">534</span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-icon">💬</span>
+                <span class="stat-num">188</span>
+            </div>
+        </div>
+
+    </div>
+
+    <p class="hint">tap the cake to cut a slice ♡</p>
+
+    <!-- Letter Overlay -->
+    <div id="letterOverlay">
+
+        <!-- Background Video for Letter -->
+        <video id="letterBgVideo" src="assets/video_overlay.mp4" playsinline muted
+            style="position: absolute; top:0; left:0; width: 100%; height: 100%; object-fit: cover; z-index: -1;"></video>
+
+        <div class="letter-content" id="letterContent">
+            <span class="typewriter-text" id="typewriterText"></span>
+        </div>
+        <button id="goStartBtn" onclick="window.location.href='index.html'">Return to Start ♡</button>
+    </div>
+
+    <!-- Audio -->
+    <audio id="bgAudio" src="assets/video_overlay.mp4" playsinline></audio>
+
+    <script>
+        const slice = document.getElementById('sliceWrap');
+        const msgCard = document.getElementById('msgCard');
+        const confettis = document.querySelectorAll('.cf');
+        let cut = false;
+        let letterActive = false;
+
+        const letterString = `Happy 18th... Madam ji.\n\nAaj aap finally eighteen ki ho gayi ho. Duniya ke liye shayad ye sirf ek aur birthday ho... but mere liye, it's a privilege. Watching you grow into this incredible person.\n\nKabhi kabhi sochta hu... school mein jab pehli baar mile the, kisne socha tha ki wahan se shuru hui kahani yahan tak aayegi?\n\nMain aapse hamesha 'aap' keh ke baat karta hu, kyunki wo respect, wo ek sukoon... mujhe sirf aapke sath feel hota hai. Par iska matlab ye nahi ki aap meri sabse cute 'bubu' nahi ho. I love everything about you... the way you care too much, your little overthinking moments, and that smile you try to hide.\n\nYeh long distance, yeh phase... log bolte hain nikal jayega. Par mere liye, you were never just a phase. You are that beautiful chapter I didn't even know my story needed.\n\nSo, no matter where life takes us... on your 18th birthday, just know that there is a boy who genuinely wants the whole world to be kind to you.\n\n— Yours, Mohammed Atif.`;
+
+        function fireConfetti() {
+            confettis.forEach((el, i) => {
+                const delay = (i * 0.22).toFixed(2);
+                el.style.animationDelay = delay + 's';
+                el.style.animationDuration = (5 + Math.random() * 4).toFixed(1) + 's';
+            });
+        }
+
+        // Click anywhere on page or slice to cut the cake
+        document.addEventListener('click', function (e) {
+            if (e.target.id === 'goStartBtn') return;
+            if (e.target.closest('#msgCard')) return; // Handled by message card listener
+
+            if (letterActive) {
+                return; // Interaction happens inside letter
+            }
+
+            if (!cut) {
+                cut = true;
+                // 1. Add class to the whole cake zone to trigger all 3 elements mutating simultaneously
+                document.getElementById('cakeZone').classList.add('slid');
+                // 2. Fire confetti with a slight delay
+                setTimeout(fireConfetti, 400);
+                // 3. Update hint
+                const hint = document.querySelector('.hint');
+                if (hint) {
+                    hint.style.animation = 'none'; // disable original keyframes
+                    hint.style.opacity = '0';
+                    setTimeout(() => {
+                        hint.textContent = "tap the letter to open ♡";
+                        hint.style.opacity = '1';
+                    }, 500);
+                }
+            }
+        });
+
+        // Click the message card to open the letter overlay
+        msgCard.addEventListener('click', function (e) {
+            if (cut && !letterActive) {
+                e.stopPropagation();
+                letterActive = true;
+                document.getElementById('letterOverlay').classList.add('visible');
+
+                // Play audio
+                const audio = document.getElementById('bgAudio');
+                audio.play().catch(err => console.log('Audio play failed', err));
+
+                // Play Video
+                const video = document.getElementById('letterBgVideo');
+                video.play().catch(err => console.log('Video play failed', err));
+
+                // Typewriter effect
+                const textContainer = document.getElementById('typewriterText');
+                const scrollContainer = document.getElementById('letterContent');
+                const btn = document.getElementById('goStartBtn');
+
+                // 1m22s = 82000ms
+                const durationMs = 82000;
+                const charDelay = durationMs / letterString.length;
+                let charIndex = 0;
+
+                const typingInterval = setInterval(() => {
+                    if (charIndex < letterString.length) {
+                        textContainer.textContent += letterString.charAt(charIndex);
+                        charIndex++;
+                        // Auto scroll
+                        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+                    } else {
+                        clearInterval(typingInterval);
+                        btn.classList.add('visible');
+                    }
+                }, charDelay);
+
+                // Stop audio exactly after 82 seconds if it hasn't ended naturally
+                setTimeout(() => {
+                    audio.pause();
+                    video.pause(); // Pause video too just in case
+                }, durationMs);
+            }
+        });
+    </script>
+</body>
+
+</html>

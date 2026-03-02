@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story ♡</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* ── KEEP ORIGINAL NEWSPAPER BG ── */
+        body {
+            background-image: url('../new assets/Newspaper texture PNG.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: rgba(240, 230, 210, 0.18);
+        }
+
+        /* softer vignette so wires feel natural */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(ellipse at 50% 50%, transparent 25%, rgba(0, 0, 0, 0.44) 100%);
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           WIRE CANVAS — full screen, sits behind everything
+        ══════════════════════════════════════════════════════════ */
+        #wire-svg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           SCENE — transparent, just positions polaroids
+        ══════════════════════════════════════════════════════════ */
+        .scene {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1.8s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           POLAROID COMPONENT
+        ══════════════════════════════════════════════════════════ */
+
+        /* The hanging unit: clip + string + polaroid card */
+        .hang {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-origin: top center;
+            animation: sway var(--sw, 6s) var(--sd, 0s) ease-in-out infinite alternate;
+        }
+
+        @keyframes sway {
+            from {
+                transform: rotate(var(--ra, -2deg));
+            }
+
+            to {
+                transform: rotate(var(--rb, 2deg));
+            }
+        }
+
+        /* Paper clip SVG drawn inline per polaroid */
+        .clip {
+            width: 18px;
+            flex-shrink: 0;
+        }
+
+        /* Hanging string from clip to polaroid */
+        .string {
+            width: 2px;
+            background: rgba(60, 35, 15, 0.55);
+            flex-shrink: 0;
+        }
+
+        /* Polaroid card wrapper */
+        .pcard {
+            background: #fff;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* Photo area inside polaroid */
+        .pphoto {
+            display: block;
+            overflow: hidden;
+            background: #e8dfd0;
+            /* default warm if no image */
+            position: relative;
+        }
+
+        .pphoto img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Caption strip at bottom of polaroid */
+        .pcap {
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            color: #333;
+            line-height: 1.2;
+            padding: 2px 4px 0;
+        }
+
+        /* ── SIZE VARIANTS ── */
+        /* sm */
+        .pcard.sm {
+            padding: 7px 7px 0;
+            width: 86px;
+        }
+
+        .pcard.sm .pphoto {
+            width: 72px;
+            height: 72px;
+        }
+
+        .pcard.sm .pcap {
+            font-size: 0.62rem;
+            padding-bottom: 6px;
+        }
+
+        /* md */
+        .pcard.md {
+            padding: 9px 9px 0;
+            width: 108px;
+        }
+
+        .pcard.md .pphoto {
+            width: 90px;
+            height: 90px;
+        }
+
+        .pcard.md .pcap {
+            font-size: 0.7rem;
+            padding-bottom: 8px;
+        }
+
+        /* lg */
+        .pcard.lg {
+            padding: 11px 11px 0;
+            width: 130px;
+        }
+
+        .pcard.lg .pphoto {
+            width: 108px;
+            height: 108px;
+        }
+
+        .pcard.lg .pcap {
+            font-size: 0.78rem;
+            padding-bottom: 9px;
+        }
+
+        /* ── LETTER POLAROID — big styled letter inside photo ── */
+        .letter-photo {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Caveat', cursive;
+            font-size: clamp(2rem, 6vw, 3.6rem);
+            font-weight: 700;
+            color: rgba(120, 40, 50, 0.9);
+            text-shadow: 2px 3px 8px rgba(160, 60, 70, 0.25);
+            user-select: none;
+        }
+
+        /* Each letter bg has a subtle different warm shade */
+        .lbg0 {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+        }
+
+        .lbg1 {
+            background: linear-gradient(135deg, #fdf0f3, #fce4ec);
+        }
+
+        .lbg2 {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+        }
+
+        .lbg3 {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+        }
+
+        .lbg4 {
+            background: linear-gradient(135deg, #fdf8e1, #fff9c4);
+        }
+
+        .lbg5 {
+            background: linear-gradient(135deg, #fce4ec, #ffccbc);
+        }
+
+        .lbg6 {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+        }
+
+        .lbg7 {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+        }
+
+        /* ── HER PIC / frame polaroids — use actual asset pngs ── */
+        .frame-photo {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8dfd0;
+        }
+
+        .frame-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Page title */
+        .page-title {
+            position: fixed;
+            top: 10px;
+            width: 100%;
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(0.85rem, 2vw, 1.2rem);
+            font-weight: 400;
+            letter-spacing: 0.32em;
+            color: rgba(60, 20, 10, 0.62);
+            font-style: italic;
+            z-index: 30;
+            pointer-events: none;
+        }
+
+        /* UNO nav card */
+        .uno-card {
+            position: fixed;
+            bottom: 6%;
+            right: 5%;
+            width: 80px;
+            filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+            z-index: 40;
+            cursor: pointer;
+            transform: rotate(6deg);
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .uno-card:hover {
+            transform: rotate(3deg) scale(1.08);
+            filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.7));
+        }
+
+        /* Hint */
+        .hint {
+            position: fixed;
+            bottom: 14px;
+            width: 100%;
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            font-size: 0.9rem;
+            letter-spacing: 0.14em;
+            color: rgba(60, 20, 10, 0.42);
+            pointer-events: none;
+            z-index: 200;
+            opacity: 0;
+            animation: fadeIn 1s 3s ease forwards;
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           MODAL / LIGHTBOX FOR EXPANDED POLAROIDS
+        ══════════════════════════════════════════════════════════ */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            position: relative;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            padding: 16px;
+            max-width: 90vw;
+            max-height: 90vh;
+            transform: scale(0.8);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-image {
+            display: block;
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .modal-caption {
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            font-size: 1.2rem;
+            color: #333;
+            margin-top: 12px;
+            padding: 0 8px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -16px;
+            right: -16px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, background 0.2s ease;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.1);
+            background: rgba(60, 20, 10, 0.9);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══ WIRES (SVG, % based — works at any screen size) ══ -->
+    <svg id="wire-svg" viewBox="0 0 1000 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- WIRE 1 — main, upper area ~22% height -->
+        <path id="w1"
+            d="M -5,130 Q 80,112 180,125 Q 280,138 400,118 Q 520,98 640,122 Q 760,146 880,128 Q 950,120 1005,132"
+            fill="none" stroke="#1a0f0a" stroke-width="2.2" stroke-linecap="round" />
+
+        <!-- WIRE 2 — main, mid ~42% height -->
+        <path id="w2"
+            d="M -5,255 Q 100,268 220,252 Q 340,236 460,260 Q 580,284 700,256 Q 820,228 940,250 Q 975,255 1005,262"
+            fill="none" stroke="#1a0f0a" stroke-width="2.2" stroke-linecap="round" />
+
+        <!-- WIRE 3 — main, lower ~65% height -->
+        <path id="w3"
+            d="M -5,390 Q 120,408 250,390 Q 380,372 500,394 Q 620,416 740,390 Q 860,364 960,385 Q 985,390 1005,398"
+            fill="none" stroke="#1a0f0a" stroke-width="2" stroke-linecap="round" />
+
+        <!-- SUB-WIRE A — short diagonal from W1→W2 on left -->
+        <path id="ws1" d="M 160,126 Q 175,190 190,254" fill="none" stroke="#1a0f0a" stroke-width="1.5"
+            stroke-dasharray="5,4" stroke-linecap="round" opacity="0.7" />
+
+        <!-- SUB-WIRE B — short diagonal from W1→W2 on right -->
+        <path id="ws2" d="M 760,144 Q 770,200 780,257" fill="none" stroke="#1a0f0a" stroke-width="1.5"
+            stroke-dasharray="5,4" stroke-linecap="round" opacity="0.7" />
+
+        <!-- SUB-WIRE C — from W2→W3 mid-right -->
+        <path id="ws3" d="M 590,277 Q 600,336 612,390" fill="none" stroke="#1a0f0a" stroke-width="1.5"
+            stroke-dasharray="4,4" stroke-linecap="round" opacity="0.6" />
+    </svg>
+
+    <!-- ══ SCENE ══ -->
+    <div class="scene">
+
+        <!-- ════════════════════════════════════════
+             8 I · L · O · V · E · Y · O · U
+             Hung on Wire 1 (top), spread across
+        ════════════════════════════════════════ -->
+
+        <!-- I -->
+        <div class="hang" style="left:5%;top:10%;--sw:5s;--sd:0s;--ra:-1.5deg;--rb:1.8deg;rotate:-3deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:18px;"></div>
+            <div class="pcard sm">
+                <div class="pphoto">
+                    <img src="../ilupics/I.jpeg" alt="I">
+                </div>
+                <div class="pcap">• I •</div>
+            </div>
+        </div>
+
+        <!-- L -->
+        <div class="hang" style="left:15%;top:9%;--sw:7s;--sd:0.5s;--ra:-2deg;--rb:2.2deg;rotate:2deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:24px;"></div>
+            <div class="pcard md" style="transform:rotate(-4deg);">
+                <div class="pphoto">
+                    <img src="../ilupics/L.jpeg" alt="L">
+                </div>
+                <div class="pcap">• L •</div>
+            </div>
+        </div>
+
+        <!-- O -->
+        <div class="hang" style="left:26%;top:9%;--sw:6.5s;--sd:1s;--ra:-2.5deg;--rb:1.5deg;rotate:-1deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:14px;"></div>
+            <div class="pcard sm" style="transform:rotate(3deg);">
+                <div class="pphoto">
+                    <img src="../ilupics/o.jpeg" alt="O">
+                </div>
+                <div class="pcap">• O •</div>
+            </div>
+        </div>
+
+        <!-- V -->
+        <div class="hang" style="left:38%;top:8%;--sw:8s;--sd:1.5s;--ra:-1deg;--rb:3deg;rotate:1deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:20px;"></div>
+            <div class="pcard lg" style="transform:rotate(-5deg);">
+                <div class="pphoto" style="height:108px;">
+                    <img src="../ilupics/V.jpeg" alt="V">
+                </div>
+                <div class="pcap">• V •</div>
+            </div>
+        </div>
+
+        <!-- E -->
+        <div class="hang" style="left:52%;top:8%;--sw:5.5s;--sd:0.8s;--ra:-2deg;--rb:2deg;rotate:-2deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:12px;"></div>
+            <div class="pcard md" style="transform:rotate(2deg);">
+                <div class="pphoto">
+                    <img src="../ilupics/E.jpeg" alt="E">
+                </div>
+                <div class="pcap">• E •</div>
+            </div>
+        </div>
+
+        <!-- Y -->
+        <div class="hang" style="left:64%;top:9%;--sw:7.5s;--sd:2s;--ra:-3deg;--rb:1deg;rotate:3deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:22px;"></div>
+            <div class="pcard sm" style="transform:rotate(-3deg);">
+                <div class="pphoto">
+                    <img src="../ilupics/Y.jpeg" alt="Y">
+                </div>
+                <div class="pcap">• Y •</div>
+            </div>
+        </div>
+
+        <!-- O (second) -->
+        <div class="hang" style="left:76%;top:8%;--sw:6s;--sd:0.3s;--ra:-1.5deg;--rb:2.5deg;rotate:-1deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:16px;"></div>
+            <div class="pcard md" style="transform:rotate(4deg);">
+                <div class="pphoto">
+                    <img src="../ilupics/hearto.jpeg" alt="O">
+                </div>
+                <div class="pcap">• O •</div>
+            </div>
+        </div>
+
+        <!-- U -->
+        <div class="hang" style="left:87%;top:9%;--sw:5s;--sd:1.2s;--ra:-2deg;--rb:1.5deg;rotate:2deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:20px;"></div>
+            <div class="pcard sm" style="transform:rotate(-2deg);">
+                <div class="pphoto">
+                    <img src="../ilupics/U.jpeg" alt="U">
+                </div>
+                <div class="pcap">• U •</div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             EXTRA POLAROIDS — Wire 2 (mid) + sub-wires
+             Her pics / frame assets
+        ════════════════════════════════════════ -->
+
+        <!-- Wire 2 — left area: flower polaroid -->
+        <div class="hang" style="left:7%;top:39%;--sw:8s;--sd:0.6s;--ra:-2deg;--rb:2deg;rotate:-4deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:14px;"></div>
+            <div class="pcard md" style="transform:rotate(5deg);">
+                <div class="pphoto" style="height:90px;">
+                    <img src="../herpics/3.jpeg" alt="flowers polaroid"
+                        style="object-fit:contain;background:#fff;">
+                </div>
+                <div class="pcap">always ♡</div>
+            </div>
+        </div>
+
+        <!-- Wire 2 — quarter: 2-frame polaroid -->
+        <div class="hang" style="left:25%;top:38%;--sw:9s;--sd:1.4s;--ra:-1.5deg;--rb:3deg;rotate:2deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:20px;"></div>
+            <div class="pcard lg" style="transform:rotate(-6deg);">
+                <div class="pphoto" style="height:108px;">
+                    <img src="../herpics/2.jpeg" alt="polaroid frames"
+                        style="object-fit:contain;background:#f9f5f0;">
+                </div>
+                <div class="pcap">us ♡</div>
+            </div>
+        </div>
+
+        <!-- Wire 2 — center: single normal polaroid -->
+        <div class="hang" style="left:44%;top:39%;--sw:6.5s;--sd:0.2s;--ra:-2.5deg;--rb:1.5deg;rotate:-1deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:16px;"></div>
+            <div class="pcard md" style="transform:rotate(3deg);">
+                <div class="pphoto" style="height:90px;">
+                    <img src="../herpics/5.jpeg" alt="normal polaroid"
+                        style="object-fit:contain;background:#f5ede4;">
+                </div>
+                <div class="pcap">my fav ♡</div>
+            </div>
+        </div>
+
+        <!-- Wire 2 — right side: fav frame polaroid -->
+        <div class="hang" style="left:68%;top:38%;--sw:7s;--sd:1s;--ra:-1deg;--rb:2.5deg;rotate:3deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:22px;"></div>
+            <div class="pcard lg" style="transform:rotate(-4deg);">
+                <div class="pphoto" style="height:108px;">
+                    <img src="../herpics/6.jpeg" alt="fav polaroid"
+                        style="object-fit:contain;background:#f9f0ea;">
+                </div>
+                <div class="pcap">forever ♡</div>
+            </div>
+        </div>
+
+        <!-- Wire 2 — far right -->
+        <div class="hang" style="left:84%;top:39%;--sw:5.5s;--sd:1.8s;--ra:-2.5deg;--rb:1.8deg;rotate:-2deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:10px;"></div>
+            <div class="pcard sm" style="transform:rotate(5deg);">
+                <div class="pphoto lbg0" style="height:72px;">
+                    <div class="letter-photo" style="font-size:1.5rem;">♡</div>
+                </div>
+                <div class="pcap">♡</div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             SUB-WIRE intersections — dangling from the shorter sub wires
+        ════════════════════════════════════════ -->
+
+        <!-- Sub-wire A intersection (left, between W1+W2 ~16% left) -->
+        <div class="hang" style="left:13%;top:26%;--sw:10s;--sd:0.8s;--ra:-3deg;--rb:2deg;rotate:-5deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:10px;"></div>
+            <div class="pcard sm" style="transform:rotate(6deg);">
+                <div class="pphoto" style="height:72px;">
+                    <img src="../herpics/1.jpeg" alt="polaroid"
+                        style="object-fit:contain;background:#f5ede4;">
+                </div>
+                <div class="pcap">cutiee ♡</div>
+            </div>
+        </div>
+
+        <!-- Sub-wire B intersection (right, ~75% left) -->
+        <div class="hang" style="left:72%;top:27%;--sw:8.5s;--sd:1.5s;--ra:-1deg;--rb:3.5deg;rotate:2deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:14px;"></div>
+            <div class="pcard md" style="transform:rotate(-5deg);">
+                <div class="pphoto lbg1" style="height:90px;">
+                    <div class="letter-photo" style="font-size:1.8rem;">♡ u</div>
+                </div>
+                <div class="pcap">always ♡</div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             WIRE 3 (bottom) — 2–3 more random polaroids
+        ════════════════════════════════════════ -->
+
+        <!-- W3 left -->
+        <div class="hang" style="left:18%;top:60%;--sw:7s;--sd:2.2s;--ra:-2deg;--rb:1.5deg;rotate:-3deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:16px;"></div>
+            <div class="pcard md" style="transform:rotate(4deg);">
+                <div class="pphoto" style="height:90px;">
+                    <img src="../herpics/8.jpeg" alt=""
+                        style="object-fit:contain;background:#fff;">
+                </div>
+                <div class="pcap">blooming ♡</div>
+            </div>
+        </div>
+
+        <!-- W3 center -->
+        <div class="hang" style="left:43%;top:61%;--sw:6s;--sd:0.4s;--ra:-1.5deg;--rb:2.5deg;rotate:1deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:10px;"></div>
+            <div class="pcard lg" style="transform:rotate(-3deg);">
+                <div class="pphoto" style="height:108px;">
+                    <img src="../herpics/4.jpeg" alt=""
+                        style="object-fit:contain;background:#f5ede4;">
+                </div>
+                <div class="pcap">my world ♡</div>
+            </div>
+        </div>
+
+        <!-- W3 right -->
+        <div class="hang" style="left:74%;top:60%;--sw:9s;--sd:1.1s;--ra:-2.5deg;--rb:1deg;rotate:-2deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:18px;"></div>
+            <div class="pcard md" style="transform:rotate(6deg);">
+                <div class="pphoto" style="height:90px;">
+                    <img src="../herpics/7.jpeg" alt=""
+                        style="object-fit:contain;background:#f9f5f0;">
+                </div>
+                <div class="pcap">captured ♡</div>
+            </div>
+        </div>
+
+        <!-- Sub-wire C intersection (mid-right ~59% left, halfway W2→W3) -->
+        <div class="hang" style="left:56%;top:50%;--sw:11s;--sd:0.9s;--ra:-3deg;--rb:2deg;rotate:4deg;">
+            <svg class="clip" viewBox="0 0 18 36" fill="none">
+                <ellipse cx="9" cy="9" rx="7" ry="7" stroke="#888" stroke-width="2" />
+                <line x1="9" y1="16" x2="9" y2="36" stroke="#888" stroke-width="2.2" />
+                <line x1="9" y1="36" x2="4" y2="28" stroke="#888" stroke-width="2.2" />
+            </svg>
+            <div class="string" style="height:8px;"></div>
+            <div class="pcard sm" style="transform:rotate(-6deg);">
+                <div class="pphoto lbg4" style="height:72px;">
+                    <div class="letter-photo" style="font-size:1.4rem;">atif ♡</div>
+                </div>
+                <div class="pcap">u & me</div>
+            </div>
+        </div>
+
+    </div><!-- /scene -->
+
+    <!-- ══ PAGE TITLE ══ -->
+    <p class="page-title">our little world ♡</p>
+
+    <!-- ══ UNO CARD NAV ══ -->
+    <a href="final.html" aria-label="Next page">
+        <img class="uno-card" src="../new assets/Red Reverse UNO card PNG.jpg" alt="UNO Reverse — tap to continue"
+            draggable="false">
+    </a>
+
+    <p class="hint">tap the card to continue ♡</p>
+
+    <!-- ══ MODAL OVERLAY FOR POLAROIDS ══ -->
+    <div class="modal-overlay" id="polaroid-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <img class="modal-image" id="modal-image" src="" alt="Expanded polaroid">
+            <div class="modal-caption" id="modal-caption"></div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('polaroid-modal');
+        const modalImage = document.getElementById('modal-image');
+        const modalCaption = document.getElementById('modal-caption');
+        const modalClose = document.getElementById('modal-close');
+
+        function openPolaroid(event) {
+            const pcard = event.currentTarget;
+            const pphoto = pcard.querySelector('.pphoto');
+            const pcap = pcard.querySelector('.pcap');
+
+            // Check if it's a letter polaroid or image polaroid
+            const img = pphoto.querySelector('img');
+            const letterPhoto = pphoto.querySelector('.letter-photo');
+
+            if (img) {
+                // Image polaroid
+                modalImage.src = img.src;
+                modalImage.style.display = 'block';
+            } else if (letterPhoto) {
+                // Letter polaroid - create a canvas to render it
+                modalImage.style.display = 'none';
+                const bgColor = getComputedStyle(pphoto).backgroundColor;
+                const bgImage = getComputedStyle(pphoto).backgroundImage;
+                modalImage.style.background = bgImage || bgColor;
+            }
+
+            modalCaption.textContent = pcap.textContent;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePolaroid() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Add click listeners to all polaroid cards
+        const polaroids = document.querySelectorAll('.pcard');
+        polaroids.forEach(polaroid => {
+            polaroid.style.cursor = 'pointer';
+            polaroid.addEventListener('click', openPolaroid);
+        });
+
+        // Close button
+        modalClose.addEventListener('click', closePolaroid);
+
+        // Close on overlay click
+        modal.addEventListener('click', function(event) {
+            if (event.target === this) {
+                closePolaroid();
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && modal.classList.contains('active')) {
+                closePolaroid();
+            }
+        });
+    </script>
+
+</body>
+
+</html>
